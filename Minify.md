@@ -21,7 +21,6 @@ WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uu
                      [--simple]
                      [--strict]
                      [--pretty]
-                     [--save json-file]
                      [--option 'コンパイルオプション']
                      [--extern ファイル名]
                      [--output 出力ファイル名]
@@ -41,7 +40,6 @@ WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uu
 | --simple               | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
 | --strict               | コンパイルしたコードの先頭に `'use strict';` を追加します |
 | --pretty               | 人間が見やすい形で出力します |
-| --save JSONファイル名    | 外部モジュールとビルドするファイルの一覧をJSONで保存します。<br />`{ modules: [...], inputs: [...] }`  |
 | --option コンパイルオプション | コンパイルオプションを指定します。複数指定可能です |
 | --extern ファイル名      | 難読化を除外する識別子を記載したファイル名を指定します。<br /><del>複数指定可能です</del> |
 | --module               | 依存モジュールがある場合はそれらのファイルを読み込んだ状態でビルドします |
@@ -50,13 +48,16 @@ WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uu
 | @ラベル                 | {@ラベル ... }@ラベル のコードブロックを削除した状態でコンパイルします。 <br />複数指定可能です。<br />--nocompile を指定した場合も、 @ラベルの削除は行われます |
 
 
-カレントディレクトリに package.json がある場合は、`x-build.inputs` から入力ファイルの情報を取得し、`x-build.output` を出力ファイルとして自動的に設定します。
+カレントディレクトリに package.json がある場合は、`x-build.files` から入力ファイルの情報を取得し、`x-build.output` を出力ファイルとして自動的に設定します。   
+`x-build.target` には、モジュールが動作環境する環境を "Browser", "Worker", "Node" の配列で指定します。  
+リリースビルド時やテストページ(test/index.html, test/index.node.js)を作成するときに、target 情報を参照します。
 
 ```js
 {
   "x-build": {
-    "inputs": [入力ファイル名, ...],
-    "output": 出力ファイル名
+    "files":  ["入力ファイル名", ...],
+    "output": "出力ファイル名",
+    "target": ["Browser", "Worker", "Node"]
   }
 }
 ```
