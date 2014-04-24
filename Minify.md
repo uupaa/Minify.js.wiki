@@ -49,7 +49,7 @@ WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uu
 
 
 カレントディレクトリに package.json がある場合は、`x-build.files` から入力ファイルの情報を取得し、`x-build.output` を出力ファイルとして自動的に設定します。   
-`x-build.target` には、モジュールが動作環境する環境を "Browser", "Worker", "Node" の配列で指定します。  
+`x-build.target` には、[モジュールのターゲット](https://github.com/uupaa/WebModule/wiki/package.json#x-buildtarget)を指定します。 `["all"]` または `["browser", "worker", "node"]` の配列で指定します。  
 リリースビルド時やテストページ(test/index.html, test/index.node.js)を作成するときに、target 情報を参照します。
 
 ```js
