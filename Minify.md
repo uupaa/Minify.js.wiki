@@ -1,9 +1,27 @@
-#Minify.js
+Minify.js は、node.js 上で動作する Minifier です。
 
-Minify.js は、node.js 上で動作する Minifier です。  
 WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uupaa/WebModule/wiki/WebModuleWorkflow#webmodule-%E3%81%8B%E3%82%89%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%97%E3%81%BE%E3%81%99) コマンドで生成した package.json を読み込み、JavaScript で書かれたソースコード を [Closure Compiler][] でコンパイルします。
 
-[Closure Compiler][] は `brew install closure-compiler` でインストールできます。
+Minify.js を利用する前に、 [Closure Compiler][] を `$ brew install closure-compiler` または `$ npm install -g uupaa.compile.js` でインストールしてください。
+
+## Minify の各フェーズについて
+
+Minify.js は、以下のフェーズを経て、ソースコードの結合と Minify を行います。
+
+1. --module が指定されている場合は、[NodeModule][]の機能を使って package.json の読み込みを行い、  
+   コンパイル対象のコードの一覧を作成します。この配列をAとします
+2. 引数で指定されたソースコードファイル名の配列をBとします。
+3. A と B をマージします
+    - ソースコードの読み込み順はこの段階で解決されています
+    - ソースコードの重複はこの段階で除去します
+2. コンパイル対象のコードの一覧を元に、ソースコードを文字列として読み込み、  
+   一つの大きなソースコードに文字列として結合します
+3. ソースコード文字列の前後に、  
+    - --header で指定したファイルの内容と --footer で指定したファイルの内容を結合します
+4. ヘッダとフッタを結合した状態のソースコード文字列に対して [プリプロセス処理][] を行います
+    - 文字列中の改行コードを "\n" に統一します
+5. Closure Compiler による minify を行い、--output で指定されたファイルに保存します
+
 
 # Usage
 
@@ -45,7 +63,8 @@ WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uu
 | --module               | 依存モジュールがある場合はそれらのファイルを読み込んだ状態でビルドします |
 | --output ファイル名      | 出力先のファイル名を指定します。既に出力先のファイルが存在する場合は上書きします |
 | 入力ファイル名            | コンパイル対象のソースコードを指定します。<br />複数指定可能です。 |
-| @ラベル                 | プリプロセスの指定です。<br />{@ラベル ... }@ラベル のコードブロックを削除した状態でコンパイルします。 <br />複数指定可能です。<br />--nocompile を指定した場合も、 @ラベルの削除は行われます。<br /> @asset と @debug ラベルは常に指定された状態になっています |
+| --label           | プリプロセスで削除するコードブロックのデフォルト値を指定します。<br />省略した場合は "@dev,@develop,@debug,@asset" が設定されます |
+| @ラベル        | Minify.js は、コンパイル前の段階(プリプロセス段階)でソースコードから削除するコードブロックのラベルを指定します。<br />ここで指定したラベルは、<br />{@ラベル ... }@ラベル のコードブロックを削除した状態でコンパイルします。 <br />複数指定可能です。<br />--nocompile を指定した場合も、 @ラベルの削除は行われます。<br />`--label` でデフォルト値を指定しなかった場合は @dev, @develop, @debug, @assert コードブロックを削除します |
 
 
 カレントディレクトリに package.json がある場合は、`x-build.files` から入力ファイルの情報を取得し、`x-build.output` を出力ファイルとして自動的に設定します。   
