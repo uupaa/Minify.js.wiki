@@ -1,245 +1,249 @@
 Minify.js は、node.js 上で動作する Minifier です。
 
-WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uupaa/WebModule/wiki/WebModuleWorkflow#webmodule-%E3%81%8B%E3%82%89%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%97%E3%81%BE%E3%81%99) コマンドで生成した package.json を読み込み、JavaScript で書かれたソースコード を [Closure Compiler][] でコンパイルします。
+WebModule の [`node ../WebModule/clone GITHUB-USER-NAME`](https://github.com/uupaa/WebModule/wiki/WebModuleWorkflow#webmodule-%E3%81%8B%E3%82%89%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%82%B3%E3%83%94%E3%83%BC%E3%81%97%E3%81%BE%E3%81%99) コマンドで生成した package.json を読み込み、JavaScript で書かれたソースコードを [Closure Compiler][] でコンパイルします。
 
-Minify.js を利用する前に、 [Closure Compiler][] を `$ brew install closure-compiler` または `$ npm install -g uupaa.compile.js` でインストールしてください。
+Minify.js を利用する前に、 [Closure Compiler][] を  
+`$ brew install closure-compiler` または  
+`$ npm install -g uupaa.compile.js` でインストールしてください。
 
-## Minify の各フェーズについて
+## Minify のビルドフェーズについて
 
-Minify.js は、以下のフェーズを経て、ソースコードの結合と Minify を行います。
+Minify.js は、ソースコードの結合と Minify を以下の段階に分けて処理しています。
 
-1. --module が指定されている場合は、[NodeModule][]の機能を使って package.json の読み込みを行い、  
-   コンパイル対象のコードの一覧を作成します。この配列をAとします
-2. 引数で指定されたソースコードファイル名の配列をBとします。
-3. A と B をマージします
-    - ソースコードの読み込み順はこの段階で解決されています
-    - ソースコードの重複はこの段階で除去します
-2. コンパイル対象のコードの一覧を元に、ソースコードを文字列として読み込み、  
-   一つの大きなソースコードに文字列として結合します
-3. ソースコード文字列の前後に、  
-    - --header で指定したファイルの内容と --footer で指定したファイルの内容を結合します
-4. ヘッダとフッタを結合した状態のソースコード文字列に対して [プリプロセス処理][] を行います
-    - 文字列中の改行コードを "\n" に統一します
-5. Closure Compiler による minify を行い、--output で指定されたファイルに保存します
+1. package.json の [`x-build`](https://github.com/uupaa/WebModule/wiki/package.json#build) から、ビルドに必要なファイルの情報を収集します
+    - `x-build.files` から、ビルド対象のファイル名を取得します
+    - `x-build.output` から、ビルド結果の出力先を取得します
+    - `x-build.labels` から、[プリプロセス](#preprocess)で処理する @label の情報を取得します
+    - `x-build.module` から、依存関係にあるモジュールの情報を取得します
+    - `x-build.module.develop` から、モジュールの単体テストに必要なモジュールのリストを取得します
+    - `--release` オプションが指定されている場合は `x-build.module.release` から、リリースビルドに必要なモジュールのリストを取得します
+2. `--extra file` オプションが指定されている場合は、ビルド対象に加えます
+3. ビルド対象のファイルを結合します
+4. 結合した状態のソースコードに対して [プリプロセス](#preprocess) を行います
+    - 改行コードを "\n" に統一します
+    - {@label ... }@label コードブロックを除去します
+5. Closure Compiler によるコンパイルを行い、コンパイル結果の通知を行います
+6. `x-build.output` で指定されたファイルにコンパイル結果を保存します
+    - `--output` が指定されている場合は、そちらにコンパイル結果を保存します
 
 
 # Usage
 
-`node bin/Minify.js 引数...` を実行するとコンパイルを行います。
+`node bin/Minify.js 引数...` でコードの結合と Minify を行います。
 
 ```sh
-  node bin/Minify.js [@ラベル ...]
-                     [--help]
+  node bin/Minify.js [--help]
                      [--verbose]
                      [--nowrap]
                      [--nocompile]
-                     [--header ヘッダファイル名]
-                     [--footer フッタファイル名]
+                     [--header file]
+                     [--footer file]
                      [--keep]
                      [--simple]
                      [--strict]
                      [--pretty]
-                     [--option 'コンパイルオプション']
-                     [--extern ファイル名]
-                     [--output 出力ファイル名]
-                     [--module]
-                     [入力ファイル名...]
+                     [--option 'compile-option']
+                     [--extern file]
+                     [--output file]
+                     [--extra file]
+                     [--label @label]
+                     [--release]
 ```
 
-| パラメタ | 機能 |
-|------------------------|-----------------------|
-| --help                 | ヘルプを表示します       |
-| --verbose              | verbose mode にします  |
-| --nowrap               | コンパイル後のファイルを [WebModule idiom][] でラップしません。<br />デフォルトはラップします |
-| --nocompile            | コンパイルしません。ファイルの結合だけを行います。<br />@ラベルの削除も行われます |
-| --header ヘッダファイル名 | ヘッダファイルを指定します。<br />結合したファイルの先頭にファイルの内容が埋め込まれます |
-| --footer フッタファイル名 | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
-| --keep                 | 作業中で生成する中間ファイル(.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
-| --simple               | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
-| --strict               | コンパイルしたコードの先頭に `'use strict';` を追加します |
-| --pretty               | 人間が見やすい形で出力します |
-| --option コンパイルオプション | コンパイルオプションを指定します。複数指定可能です |
-| --extern ファイル名      | 難読化を除外する識別子を記載したファイル名を指定します。<br /><del>複数指定可能です</del> |
-| --module               | 依存モジュールがある場合はそれらのファイルを読み込んだ状態でビルドします |
-| --output ファイル名      | 出力先のファイル名を指定します。既に出力先のファイルが存在する場合は上書きします |
-| 入力ファイル名            | コンパイル対象のソースコードを指定します。<br />複数指定可能です。 |
-| --label           | プリプロセスで削除するコードブロックのデフォルト値を指定します。<br />省略した場合は "@dev,@develop,@debug,@asset" が設定されます |
-| @ラベル        | Minify.js は、コンパイル前の段階(プリプロセス段階)でソースコードから削除するコードブロックのラベルを指定します。<br />ここで指定したラベルは、<br />{@ラベル ... }@ラベル のコードブロックを削除した状態でコンパイルします。 <br />複数指定可能です。<br />--nocompile を指定した場合も、 @ラベルの削除は行われます。<br />`--label` でデフォルト値を指定しなかった場合は @dev, @develop, @debug, @assert コードブロックを削除します |
-
-
-カレントディレクトリに package.json がある場合は、`x-build.files` から入力ファイルの情報を取得し、`x-build.output` を出力ファイルとして自動的に設定します。   
-`x-build.target` には、[モジュールのターゲット](https://github.com/uupaa/WebModule/wiki/package.json#x-buildtarget)を指定します。 `["all"]` または `["browser", "worker", "node"]` の配列で指定します。  
-リリースビルド時やテストページ(test/index.html, test/index.node.js)を作成するときに、target 情報を参照します。
-
-```js
-{
-  "x-build": {
-    "files":  ["入力ファイル名", ...],
-    "output": "出力ファイル名",
-    "target": ["Browser", "Worker", "Node"]
-  }
-}
-```
-
-`x-build.output` と `--output 出力ファイル` が同時に指定されている場合は、 `--output` を優先します。
-
+| パラメタ              | 機能                  |
+|-----------------------|-----------------------|
+| --help                | ヘルプを表示します    |
+| --verbose             | verbose mode にします |
+| --nowrap              | コンパイル後のファイルを [WebModule idiom][] でラップしません。<br />デフォルトはラップします |
+| --nocompile           | Closure Compiler によるコンパイルを行いません。ファイルの結合とプリプロセスを行い、結果をファイルに保存します |
+| --header file         | ヘッダファイルを指定します。<br />結合したファイルの先頭にファイルの内容が埋め込まれます |
+| --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
+| --keep                | 作業中に生成する中間ファイル(.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
+| --simple              | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
+| --strict              | コンパイルしたコードの先頭に `'use strict';` を追加します |
+| --pretty              | ビルド結果を人間が見やすい形で出力します |
+| --option 'compile-option' | コンパイルオプションを指定します。複数指定可能です |
+| --extern file         | リネームを禁止する識別子の一覧が記載されているファイルを指定します。<br /><del>複数指定可能です</del> |
+| --output file         | 出力先のファイルを指定します。既に出力先のファイルが存在する場合は上書きします。<br />省略した場合は `x-build.output` で指定したファイルに出力します |
+| --extra file          | ビルド対象に追加するファイルを指定します。<br />複数指定可能です。 |
+| --label @label        | [プリプロセス](#preprocess)で処理する @label を追加指定します。<br />複数指定可能です |
+| --module              | `--release` の別名です。[deprecated] |
+| --release             | リリース用に依存関係を解決した状態でビルドし、<br />ファイル単体で動作するコードを出力します。<br />`--release` オプションを指定しない場合は、単体テスト用のビルドを行います |
 
 
 ## ビルド例
 
-[WebModule/lib/Zzz.js](https://github.com/uupaa/WebModule/blob/master/lib/Zzz.js) を、 `npm run build`, `npm run build-simple`, `npm run build-release` の三通りの方法でビルドしてみます。
+[Foo/lib/Foo.js](https://github.com/uupaa/Foo.js/blob/master/lib/Foo.js) を、`npm run build`, `npm run build-simple`, `npm run build-release` の三通りの方法でビルドしてみます。
+
+```json
+Foo.js/package.json
+
+  "scripts": {
+    "build":        "node node_modules/uupaa.minify.js --verbose --strict --keep --pretty",
+    "build-simple": "node node_modules/uupaa.minify.js --verbose --strict --keep --pretty --nowrap --simple",
+    "build-release":"node node_modules/uupaa.minify.js --verbose --strict --module"
+  },
+```
+
+- `npm run build` は 単体テスト用にビルドします
+- `npm run build-simple` は `SIMPLE_OPTIMIZATIONS` モードでビルドします
+- `npm run build-release` は リリース用に依存関係を解決した状態でビルドします
+
 
 ```js
-// @name: Zzz.js
-// @require: Valid.js
-
 (function(global) {
 "use strict";
 
-// --- variable --------------------------------------------
-//{@assert
-var Valid = global["Valid"] || require("uupaa.valid.js");
-//}@assert
+// --- dependency module -----------------------------------
+//{@dev
+//  This code block will be removed in `$ npm run build-release`. http://git.io/Minify
+var Valid = global["Valid"] || require("uupaa.valid.js"); // http://git.io/Valid
+//}@dev
 
-var _inNode = "process" in global;
-var _inWorker = "WorkerLocation" in global;
-var _inBrowser = "self" in global;
+// --- local variable --------------------------------------
+//var _runOnNode = "process" in global;
+//var _runOnWorker = "WorkerLocation" in global;
+//var _runOnBrowser = "document" in global;
 
 // --- define ----------------------------------------------
 // --- interface -------------------------------------------
-function Zzz(value) { // @arg Number/Integer: the value.
-                      // @help: Zzz
-//{@assert
-    _if(!Valid.type(value, "Number/Integer"), "Zzz(value)");
-//}@assert
+function Foo(value) { // @arg Number|Integer # the value.
+//{@dev
+    Valid.args(Foo, arguments);
+//}@dev
 
     this._value = value;
 }
 
-Zzz["name"] = "Zzz";
-Zzz["repository"] = "https://github.com/uupaa/Zzz.js";
+Foo["repository"] = "https://github.com/uupaa/Foo.js";
 
-Zzz.prototype["value"]     = Zzz_value;     // Zzz#value():Number/Integer
-Zzz.prototype["isNumber"]  = Zzz_isNumber;  // Zzz#isNumber():Boolean
-Zzz.prototype["isInteger"] = Zzz_isInteger; // Zzz#isInteger():Boolean
-/* or
-Zzz.prototype = {
-    "constructor":  Zzz,
-    "value":        Zzz_value,     // Zzz#value():Number/Integer
-    "isNumber":     Zzz_isNumber,  // Zzz#isNumber():Boolean
-    "isInteger":    Zzz_isInteger, // Zzz#isInteger():Boolean
-};
- */
+Foo["prototype"]["value"]     = Foo_value;     // Foo#value():Number/Integer
+Foo["prototype"]["isNumber"]  = Foo_isNumber;  // Foo#isNumber():Boolean
+Foo["prototype"]["isInteger"] = Foo_isInteger; // Foo#isInteger():Boolean
 
 // --- implement -------------------------------------------
-function Zzz_value() { // @ret Number/Integer: get value.
-                       // @help: Zzz#value
+function Foo_value() { // @ret Number|Integer # get value.
     return this._value;
 }
 
-function Zzz_isNumber() { // @ret Boolean: valie is Number
-                          // @help: Zzz#isNumber
+function Foo_isNumber() { // @ret Boolean # valie is Number
     return typeof this._value === "number";
 }
 
-function Zzz_isInteger() { // @ret Boolean: valie is Integer
-                           // @help: Zzz#isInteger
+function Foo_isInteger() { // @ret Boolean # valie is Integer
     return typeof this._value === "number" &&
            Math.ceil(this._value) === this._value;
 }
 
-//{@assert
-function _if(value, msg) {
-    if (value) {
-        console.error(Valid.stack(msg));
-        throw new Error(msg);
-    }
-}
-//}@assert
-
 // --- export ----------------------------------------------
-//{@node
-if (_inNode) {
-    module["exports"] = Zzz;
+if ("process" in global) {
+    module["exports"] = Foo;
 }
-//}@node
-if (global["Zzz"]) {
-    global["Zzz_"] = Zzz; // already exsists
-} else {
-    global["Zzz"]  = Zzz;
-}
+global["Foo" in global ? "Foo_" : "Foo"] = Foo; // switch module. http://git.io/Minify
 
+})((this || 0).self || global); // WebModule idiom ( http://git.io/WebModule )
+```
+
+
+### `npm run build` で単体テスト用にビルド
+
+`npm run build` は、コードの可読性を維持しつつ、ADVANCED_OPTIMIZATIONS モードでビルドします
+
+```sh
+$ npm run build
+> node node_modules/uupaa.minify.js --verbose --strict --keep --pretty
+
+> Compile options:
+>   --compilation_level ADVANCED_OPTIMIZATIONS --output_wrapper '(function(global){%output%})((this||0).self||global);' --language_in ECMASCRIPT5_STRICT --formatting pretty_print
+```
+
+```js
+// release/Foo.min.js - 534 Byte
+
+(function(global){
+'use strict';(function(b) {
+  function a(a) {
+    this.a = a;
+  }
+  a.repository = "https://github.com/uupaa/Foo.js";
+  a.prototype.value = function() {
+    return this.a;
+  };
+  a.prototype.isNumber = function() {
+    return "number" === typeof this.a;
+  };
+  a.prototype.isInteger = function() {
+    return "number" === typeof this.a && Math.ceil(this.a) === this.a;
+  };
+  "process" in b && (module.exports = a);
+  b["Foo" in b ? "Foo_" : "Foo"] = a;
+})((this || 0).self || global);
+
+})((this||0).self||global);
+```
+
+### `npm run build-simple` で単体テスト用にビルド
+
+`npm run build-simple` は、コードの可読性を維持しつつ、SIMPLE_OPTIMIZATIONS モードでビルドします。  
+また、`--nowrap` オプションを指定しているため [WebModule idiom][] で全体をラップしていません
+
+```sh
+$ npm run build-simple
+> node node_modules/uupaa.minify.js --verbose --strict --keep --pretty --nowrap --simple
+
+> Compile options:
+>   --compilation_level SIMPLE_OPTIMIZATIONS --language_in ECMASCRIPT5_STRICT --formatting pretty_print
+```
+
+```js
+// release/Foo.min.js - 517Byte
+
+'use strict';(function(b) {
+  function a(a) {
+    this._value = a;
+  }
+  a.repository = "https://github.com/uupaa/Foo.js";
+  a.prototype.value = function() {
+    return this._value;
+  };
+  a.prototype.isNumber = function() {
+    return "number" === typeof this._value;
+  };
+  a.prototype.isInteger = function() {
+    return "number" === typeof this._value && Math.ceil(this._value) === this._value;
+  };
+  "process" in b && (module.exports = a);
+  b["Foo" in b ? "Foo_" : "Foo"] = a;
 })((this || 0).self || global);
 ```
 
-- 通常ビルド(コードの可読性を維持しつつ、ADVANCEDモードでビルド)
-    ```sh
-    $ npm run build
 
-    > node node_modules/uupaa.minify.js --output ./lib/Zzz.min.js --verbose --keep --pretty ./lib/Zzz.js
-    ```
-    ```js
-    (function(global){
-    var a = (this || 0).self || global;
-    function b(c) {
-      this.a = c
-    }
-    var d = "process" in a;
-    b.name = "Zzz";
-    b.repository = "https://github.com/uupaa/Zzz.js";
-    b.prototype.value = function() {
-      return this.a
-    };
-    b.prototype.isNumber = function() {
-      return"number" === typeof this.a
-    };
-    b.prototype.isInteger = function() {
-      return"number" === typeof this.a && Math.ceil(this.a) === this.a
-    };
-    d && (module.exports = b);
-    a.Zzz ? a.Zzz_ = b : a.Zzz = b;
 
-    })((this || 0).self || global)
-    ```
+### `npm run build-release` でリリース用にビルド
 
-- デバッグビルド(コードの可読性を維持しつつ、SIMPLEモードでビルド)
-    ```sh
-    $ npm run build-simple
+`npm run build-release` は、依存関係を解決した状態で ADVANCED_OPTIMIZATIONS モードでリリースビルドを行います
 
-    > node node_modules/uupaa.minify.js --output ./lib/Zzz.min.js --verbose --keep --pretty --nowrap --simple ./lib/Zzz.js
-    ```
-    ```js
-    (function(b) {
-      function a(a) {
-        this._value = a
-      }
-      a.name = "Zzz";
-      a.repository = "https://github.com/uupaa/Zzz.js";
-      a.prototype.value = function() {
-        return this._value
-      };
-      a.prototype.isNumber = function() {
-        return"number" === typeof this._value
-      };
-      a.prototype.isInteger = function() {
-        return"number" === typeof this._value && Math.ceil(this._value) === this._value
-      };
-      "process" in b && (module.exports = a);
-      b.Zzz ? b.Zzz_ = a : b.Zzz = a
-    })((this || 0).self || global);
-    ```
+```sh
+$ npm run build-release
+> node node_modules/uupaa.minify.js --verbose --strict --module
 
-- リリースビルド(コードからホワイトスペースを除去し、ADVANCEDモードでビルド)
-    ```sh
-    $ npm run build-release
+> Compile options:
+>   --compilation_level ADVANCED_OPTIMIZATIONS --output_wrapper '(function(global){%output%})((this||0).self||global);' --language_in ECMASCRIPT5_STRICT
+```
 
-    > node node_modules/uupaa.minify.js --output ./lib/Zzz.min.js --verbose --build all
-    ```
-    ```js
-    (function(global){
-    var a=(this||0).self||global;function b(c){this.a=c}var d="process"in a;b.name="Zzz";b.repository="https://github.com/uupaa/Zzz.js";b.prototype.value=function(){return this.a};b.prototype.isNumber=function(){return"number"===typeof this.a};b.prototype.isInteger=function(){return"number"===typeof this.a&&Math.ceil(this.a)===this.a};d&&(module.exports=b);a.Zzz?a.Zzz_=b:a.Zzz=b;
-})((this || 0).self || global)
-    ```
+```js
+// release/Foo.min.js - 433 Byte
+// 説明のため、適当な位置に改行を追加しています
+
+(function(global){
+'use strict';(function(b){function a(a){this.a=a}a.repository="https://github.com/uupaa/Foo.js";
+a.prototype.value=function(){return this.a};
+a.prototype.isNumber=function(){return"number"===typeof this.a};
+a.prototype.isInteger=function(){return"number"===typeof this.a&&Math.ceil(this.a)===this.a};
+"process"in b&&(module.exports=a);
+b["Foo"in b?"Foo_":"Foo"]=a})((this||0).self||global);
+})((this||0).self||global);
+```
 
 ## --nowrap
 
@@ -252,7 +256,7 @@ if (global["Zzz"]) {
 
 // ここにコンパイルしたソースコードが入ります。
 
-})(this.self || global) // 上下を WebModule idiom でラップします
+})((this || 0).self || global) // 上下を WebModule idiom でラップします
 ```
 
 ## --option
@@ -261,70 +265,64 @@ if (global["Zzz"]) {
 
 
 - 人間が見やすい形にフォーマットを整えます(`--pretty` オプションと同じ結果になります)
+
     ```sh
     $ node bin/Minify.js --option 'formatting pretty_print'
     ```
 
-- [Closure Compiler][] を使う事により、[AMD や CommonJS で書かれたモジュールも展開した状態でコンパイルが可能](http://stackoverflow.com/questions/11422821/can-closure-compiler-build-commonjs-modules)です
+- [AMD や CommonJS で書かれたモジュールも展開した状態でコンパイルが可能](http://stackoverflow.com/questions/11422821/can-closure-compiler-build-commonjs-modules)です
+
     ```sh
     $ node bin/Minify.js --option 'transform_amd_modules' --option 'process_common_js_modules' --option 'common_js_entry_module=Foo.js/lib/Foo.js' --option 'common_js_module_path_prefix=Foo' --output ./lib/Foo.min.js
     ```
 
-- ソースマップを出力します
+- ソースマップの出力が可能です
+
     ```sh
-    $ node bin/Minify.js --option 'create_source_map 出力先のファイル名'
+    $ node bin/Minify.js --option 'create_source_map file'
     ```
 
 
-## --module
+## --release
 
-外部モジュールの package.json を再帰的に読み込み、モジュールが必要としているモジュールやファイルの一覧を取得し、依存関係を解決したうえでビルドします。
+リリースビルドを行うオプションです。
+
+依存関係を解決したうえでビルドします。単体で動作するファイルを生成します。
 
 ```sh
-$ node bin/Minify.js --module --output a.js
+$ node bin/Minify.js --release --output a.js
 ```
 
-- package.json の dependencies に、そのモジュールが必要としている外部モジュール(コンパイルに先立ち、読み込んでおく必要のあるファイル)の一覧を設定しておく必要があります
-    - dependencies に書かれたモジュール名がさらにサブモジュールを必要としている場合はそれらを再帰的にたどり、コンパイルに必要なファイルを列挙します
-    - Minify.js は、設定ファイルに書かれた情報を元に、依存関係を自動的に解決します
-- `x-build.inputs` には、node, worker, browser の全ての環境で必要となるファイルの一覧を、モジュールからの相対パスで指定します
-
-```json
-{
-    "dependencies": {
-        "外部モジュール名1": ...,
-        "外部モジュール名2": ...
-    },
-    "x-build": {
-        "output": "./lib/Foo.min.js",
-        "inputs": [
-            "./lib/Foo.js",
-            "./lib/FooComponent1.js",
-            "./lib/FooComponent2.js",
-               :
-        ]
-    }
-}
-```
-
-## @ラベル で指定されたコードブロックを削除する
-
-Minify.js に @node や @assert を指定すると、それらのコードブロックを削除した状態でコンパイルします。 
-デフォルトでは、 @assert と @debug を指定した状態です。
+[`x-build`](https://github.com/uupaa/WebModule/wiki/package.json#build) を参照してください。
 
 
-`//{@node ... //}@node` と `//{@assert ... //}@assert` のコードブロックを持った source.js を
+## preprocess
+
+Minify.js は結合したソースコードに対して
+
+1. 改行コードを統一する
+2. {@label ... }@lable コードブロックを[除去する](#label)
+
+といったプリプロセス処理を施します。
+
+
+### label で指定されたコードブロックを除去する
+
+Minify.js は、結合した状態のファイルに対してプリプロセスを行い、`--label @label` オプションで指定された @label と一致するコードブロック( `{@label ... }@lable` )を除去します。
+
+
+以下は、`{@node ... }@node` と `{@dec ... }@dec` で囲まれたコードブロックが埋め込まれた a.js から、これらのコードブロックを除去する例です。
 
 ```js
-// source.js
+// a.js
 
-//{@assert
+//{@dev
 function _if(booleanValue, errorMessageString) {
     if (booleanValue) {
         throw new Error(errorMessageString);
     }
 }
-//}@assert
+//}@dev
 
 //{@node
 if (_inNode) {
@@ -333,16 +331,16 @@ if (_inNode) {
 //}@node
 ```
 
-以下のコマンドでコンパイルすると、これらのコードブロックを削除した状態でコンパイルを行います。
+以下のコマンドでコンパイルすると、@node と @dev で囲まれたコードブロックが除去されたファイルが生成されます
 
 ```sh
-$ node bin/Minify.js @node @assert --output a.out source.js
+$ node bin/Minify.js --label @node --label @dev --extra a.js --output a.out.js
 ```
 
-コンパイル結果はこうなります。out.js は空っぽの状態になります。
+結果はこうなります。a.out.js は空っぽの状態になります。
 
 ```js
-// out.js
+// a.out.js
 
 
 ```
@@ -350,12 +348,12 @@ $ node bin/Minify.js @node @assert --output a.out source.js
 
 ## --extern
 
-`--extern ファイル名` を使うと、リネームされたくない識別子やプロパティを保護できます。
+`--extern file` オプションを使うと、リネームされたくない識別子やプロパティを保護できます。
 
 以下のような [Closure Compiler]が理解できるフォーマットのファイルを用意し、 `--extern ファイル名` で指定します。
 
 ```js
-var Task
+var Task;
 Task.name;
 Task.repository;
 Task.prototype.push = function(value) {};
