@@ -2,7 +2,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 
 [WebModule/clone](https://github.com/uupaa/WebModule/wiki/WebModuleWorkflow#clone) コマンドで生成した package.json を読み込み、JavaScript で書かれたソースコードを [Closure Compiler][] でコンパイルします。
 
-Minify.js を利用する前に [Setup](Setup) を行う必要があります。  
+Minify.js を利用する前に [セットアップ](Setup) を行う必要があります。  
 Minify.js の[ビルドフェーズ](BuildPhase)も参照してください。
 
 # Usage
