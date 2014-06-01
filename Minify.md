@@ -36,16 +36,16 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --help                | ヘルプを表示します    |
 | --verbose             | verbose mode にします |
 | --nowrap              | コンパイル後のファイルを [WebModule idiom][] でラップしません。<br />デフォルトはラップします |
-| --nocompile           | Closure Compiler によるコンパイルを行いません。ファイルの結合と[プリプロセス](./Preprocess)を行い、結果をファイルに保存します |
+| --nocompile           | Closure Compiler によるコンパイルを行いません。<br />ファイルの結合と[プリプロセス](./Preprocess)を行い、結果をファイルに保存します |
 | --header file         | ヘッダファイルを指定します。<br />結合したファイルの先頭にファイルの内容が埋め込まれます |
 | --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
-| --keep                | 作業中に生成する中間ファイル(.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
+| --keep                | 作業中に生成する中間ファイル(release/.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
 | --simple              | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
 | --strict              | コンパイルしたコードの先頭に `'use strict';` を追加します |
 | --pretty              | ビルド結果を人間が見やすい形で出力します |
 | --option 'compile-option' | コンパイルオプションを指定します。複数指定可能です |
-| --extern file         | リネームを禁止する識別子の一覧が記載されているファイルを指定します。<br /><del>複数指定可能です</del> |
-| --output file         | 出力先のファイルを指定します。既に出力先のファイルが存在する場合は上書きします。<br />省略した場合は `x-build.output` で指定したファイルに出力します |
+| --extern file         | リネームを禁止する識別子の一覧が記載されているファイルを指定します。<br />複数指定可能です |
+| --output file         | 出力先のファイルを指定します。<br />既に出力先のファイルが存在する場合は上書きします。<br />省略した場合は `x-build.output` で指定したファイルに出力します |
 | --extra file          | ビルド対象に追加するファイルを指定します。<br />複数指定可能です。 |
 | --label @label        | [プリプロセス](./Preprocess)で処理する @label を追加指定します。<br />複数指定可能です |
 | --module              | `--release` の別名です。[deprecated] |
