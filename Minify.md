@@ -36,7 +36,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --help                | ヘルプを表示します    |
 | --verbose             | verbose mode にします |
 | --nowrap              | コンパイル後のファイルを [WebModule idiom][] でラップしません。<br />デフォルトはラップします |
-| --nocompile           | Closure Compiler によるコンパイルを行いません。ファイルの結合とプリプロセスを行い、結果をファイルに保存します |
+| --nocompile           | Closure Compiler によるコンパイルを行いません。ファイルの結合と[プリプロセス](./Preprocess)を行い、結果をファイルに保存します |
 | --header file         | ヘッダファイルを指定します。<br />結合したファイルの先頭にファイルの内容が埋め込まれます |
 | --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
 | --keep                | 作業中に生成する中間ファイル(.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
@@ -47,7 +47,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --extern file         | リネームを禁止する識別子の一覧が記載されているファイルを指定します。<br /><del>複数指定可能です</del> |
 | --output file         | 出力先のファイルを指定します。既に出力先のファイルが存在する場合は上書きします。<br />省略した場合は `x-build.output` で指定したファイルに出力します |
 | --extra file          | ビルド対象に追加するファイルを指定します。<br />複数指定可能です。 |
-| --label @label        | [プリプロセス](#preprocess)で処理する @label を追加指定します。<br />複数指定可能です |
+| --label @label        | [プリプロセス](./Preprocess)で処理する @label を追加指定します。<br />複数指定可能です |
 | --module              | `--release` の別名です。[deprecated] |
 | --release             | リリース用に依存関係を解決した状態でビルドし、<br />ファイル単体で動作するコードを出力します。<br />`--release` オプションを指定しない場合は、単体テスト用のビルドを行います |
 
