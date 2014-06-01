@@ -1,4 +1,3 @@
-
 Minify.js は結合したソースコードに対して
 
 1. 改行コードを統一する
@@ -35,7 +34,7 @@ if (_inNode) {
 以下のコマンドでコンパイルすると、@node と @dev で囲まれたコードブロックが除去されたファイルが生成されます
 
 ```sh
-$ node bin/Minify.js --label @node --label @dev --extra a.js --output a.out.js
+$ node bin/Minify.js --label @node --label @dev --source a.js --output a.out.js
 ```
 
 結果はこうなります。a.out.js は空っぽの状態になります。
