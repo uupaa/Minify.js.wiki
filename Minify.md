@@ -26,7 +26,7 @@ Minify.js は、node.js 上で動作する Minifier です。
                      [--option 'compile-option']
                      [--extern file]
                      [--output file]
-                     [--extra file]
+                     [--source file]
                      [--label @label]
                      [--release]
 ```
@@ -46,7 +46,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --option 'compile-option' | コンパイルオプションを指定します。複数指定可能です |
 | --extern file         | リネームを禁止する識別子の一覧が記載されているファイルを指定します。<br />複数指定可能です |
 | --output file         | 出力先のファイルを指定します。<br />既に出力先のファイルが存在する場合は上書きします。<br />省略した場合は `x-build.output` で指定したファイルに出力します |
-| --extra file          | ビルド対象に追加するファイルを指定します。<br />複数指定可能です。 |
+| --source file         | ビルド対象に追加するファイルを指定します。<br />複数指定可能です。 |
 | --label @label        | [プリプロセス](./Preprocess)で処理する @label を追加指定します。<br />複数指定可能です |
 | --module              | `--release` の別名です。[deprecated] |
 | --release             | リリース用に依存関係を解決した状態でビルドし、<br />ファイル単体で動作するコードを出力します。<br />`--release` オプションを指定しない場合は、単体テスト用のビルドを行います |
