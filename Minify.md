@@ -57,11 +57,11 @@ Minify.js は、node.js 上で動作する Minifier です。
 
 `--label` オプションで [プリプロセス](./Preprocess)で処理する @label を指定します。
 
-`--label @label1 --label @label2 --label @label3` と書くのは大変なので、`--label` を省略し `@label1 @label2 @label3` と書くことも可能です。
+`--label @label1 --label @label2 --label @label3` と、  
+`@label1 @label2 @label3` は同じ結果になります(`--label` を省略できます)。
 
-`--label` オプションの初期値は `--label @dev --label @debug --label @assert` です。  
-@dev, @debug, @assert ラベルで囲まれたコードブロックがプリプロセスフェーズでソースコードから削除されます。
-
+デフォルトは `--label @dev --label @debug --label @assert` です。  
+`--label` オプションを指定しない場合でも、@dev, @debug, @assert ラベルで囲まれたコードブロックはプリプロセスフェーズでソースコードから削除されます。
 
 ```js
 // 以下の {@dev ... }@dev で囲まれたコードブロックがコンパイル時に削除されます
