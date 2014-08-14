@@ -21,34 +21,30 @@ Foo.js/package.json
 (function(global) {
 "use strict";
 
-// --- dependency module -----------------------------------
-//{@dev
-//  This code block will be removed in `$ npm run build-release`. http://git.io/Minify
-var Valid = global["Valid"] || require("uupaa.valid.js"); // http://git.io/Valid
-//}@dev
-
-// --- local variable --------------------------------------
+// --- dependency modules ----------------------------------
+// --- define / local variables ----------------------------
 //var _runOnNode = "process" in global;
 //var _runOnWorker = "WorkerLocation" in global;
 //var _runOnBrowser = "document" in global;
 
-// --- define ----------------------------------------------
-// --- interface -------------------------------------------
+// --- class / interfaces ----------------------------------
 function Foo(value) { // @arg Number|Integer # the value.
 //{@dev
-    Valid.args(Foo, arguments);
+    $args(Foo, arguments);
 //}@dev
 
     this._value = value;
 }
 
+//{@dev
 Foo["repository"] = "https://github.com/uupaa/Foo.js";
+//}@dev
 
 Foo["prototype"]["value"]     = Foo_value;     // Foo#value():Number/Integer
 Foo["prototype"]["isNumber"]  = Foo_isNumber;  // Foo#isNumber():Boolean
 Foo["prototype"]["isInteger"] = Foo_isInteger; // Foo#isInteger():Boolean
 
-// --- implement -------------------------------------------
+// --- implements ------------------------------------------
 function Foo_value() { // @ret Number|Integer # get value.
     return this._value;
 }
@@ -62,7 +58,16 @@ function Foo_isInteger() { // @ret Boolean # valie is Integer
            Math.ceil(this._value) === this._value;
 }
 
-// --- export ----------------------------------------------
+// --- validate / assertions -------------------------------
+//{@dev
+//function $valid(val, fn, hint) { if (global["Valid"]) { global["Valid"](val, fn, hint); } }
+//function $type(obj, type) { return global["Valid"] ? global["Valid"].type(obj, type) : true; }
+//function $keys(obj, str) { return global["Valid"] ? global["Valid"].keys(obj, str) : true; }
+//function $some(val, str, ignore) { return global["Valid"] ? global["Valid"].some(val, str, ignore) : true; }
+function $args(fn, args) { if (global["Valid"]) { global["Valid"].args(fn, args); } }
+//}@dev
+
+// --- exports ---------------------------------------------
 if ("process" in global) {
     module["exports"] = Foo;
 }
@@ -85,14 +90,13 @@ $ npm run build
 ```
 
 ```js
-// release/Foo.min.js - 534 Byte
+// release/Foo.min.js - 482 Byte
 
 (function(global){
 'use strict';(function(b) {
   function a(a) {
     this.a = a;
   }
-  a.repository = "https://github.com/uupaa/Foo.js";
   a.prototype.value = function() {
     return this.a;
   };
@@ -123,13 +127,12 @@ $ npm run build-simple
 ```
 
 ```js
-// release/Foo.min.js - 517Byte
+// release/Foo.min.js - 465 Byte
 
 'use strict';(function(b) {
   function a(a) {
     this._value = a;
   }
-  a.repository = "https://github.com/uupaa/Foo.js";
   a.prototype.value = function() {
     return this._value;
   };
@@ -159,11 +162,11 @@ $ npm run build-release
 ```
 
 ```js
-// release/Foo.min.js - 433 Byte
+// release/Foo.min.js - 386 Byte
 // 説明のため、適当な位置に改行を追加しています
 
 (function(global){
-'use strict';(function(b){function a(a){this.a=a}a.repository="https://github.com/uupaa/Foo.js";
+'use strict';(function(b){function a(a){this.a=a};
 a.prototype.value=function(){return this.a};
 a.prototype.isNumber=function(){return"number"===typeof this.a};
 a.prototype.isInteger=function(){return"number"===typeof this.a&&Math.ceil(this.a)===this.a};
