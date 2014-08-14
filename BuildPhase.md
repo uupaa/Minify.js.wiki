@@ -3,9 +3,9 @@
 Minify.js は、ソースコードの結合と Minify を以下の段階に分けて処理しています。
 
 1. package.json の [`x-build`](https://github.com/uupaa/WebModule/wiki/package.json#build) から、ビルドに必要なファイルの情報を収集します
-    - `x-build.files` から、ビルド対象のファイル名を取得します
+    - `x-build.source` から、ビルド対象のファイル名を取得します
     - `x-build.output` から、ビルド結果の出力先を取得します
-    - `x-build.labels` から、[プリプロセス](./Preprocess)で処理する @label の情報を取得します
+    - `x-build.label` から、[プリプロセス](./Preprocess)で処理する @label の情報を取得します
     - `x-build.module` から、依存関係にあるモジュールの情報を取得します
     - `x-build.module.develop` から、モジュールの単体テストに必要なモジュールのリストを取得します
     - `--release` オプションが指定されている場合は `x-build.module.release` から、リリースビルドに必要なモジュールのリストを取得します
