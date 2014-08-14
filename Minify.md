@@ -34,7 +34,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 
 | パラメタ              | 機能                  |
 |-----------------------|-----------------------|
-| @label                | --label @label と同じです |
+| @label                | --label @label と同じ効果があります。<br />先頭の@は省略できません |
 | --help                | ヘルプを表示します    |
 | --verbose             | verbose mode にします |
 | --nowrap              | コンパイル後のファイルを [WebModule idiom][] でラップしません。<br />デフォルトはラップします |
