@@ -22,6 +22,7 @@ Minify.js は、node.js 上で動作する Minifier です。
                      [--footer file]
                      [--keep]
                      [--simple]
+                     [--es6]
                      [--strict]
                      [--pretty]
                      [--option 'compile-option']
@@ -43,6 +44,8 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
 | --keep                | 作業中に生成する中間ファイル(release/.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
 | --simple              | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
+| --es6                 | ES6 のコードとしてコンパイルします |
+| --es6to5              | ES6 のコードを ES5 にコンパイルします |
 | --strict              | コンパイルしたコードの先頭に `'use strict';` を追加します |
 | --pretty              | ビルド結果を人間が見やすい形で出力します |
 | --option 'compile-option' | コンパイルオプションを指定します。複数指定可能です |
