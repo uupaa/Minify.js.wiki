@@ -47,10 +47,10 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
 | --keep                | 作業中に生成する中間ファイル(release/.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
 | --simple              | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
-| --es5in               | ES5 で書かれたコードを読み込みコンパイルします |
-| --es6in               | ES6 で書かれたコードを読み込みコンパイルします |
-| --es5out              | コンパイルした結果を ES5 のコードとして出力します |
-| --es6out              | コンパイルした結果を ES6 のコードとして出力します |
+| --es5in (*)           | ES5 で書かれたコードを読み込みコンパイルします |
+| --es6in (*)           | ES6 で書かれたコードを読み込みコンパイルします |
+| --es5out (*)          | コンパイルした結果を ES5 のコードとして出力します |
+| --es6out (*)          | コンパイルした結果を ES6 のコードとして出力します |
 | --strict              | コンパイルしたコードの先頭に `'use strict';` を追加します |
 | --pretty              | ビルド結果を人間が見やすい形で出力します |
 | --option 'compile-option' | コンパイルオプションを指定します。複数指定可能です |
@@ -60,6 +60,9 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --label @label        | [プリプロセス](./Preprocess)で処理するラベルを指定します。<br />複数指定可能です<br />先頭の @は省略可能です |
 | --module              | `--release` の別名です。[deprecated] |
 | --release             | リリース用に依存関係を解決した状態でビルドし、<br />ファイル単体で動作するコードを出力します。<br />`--release` オプションを指定しない場合は、単体テスト用のビルドを行います |
+
+(*) --es5in, --es6in, --es5out, --es6out は Closure Compiler v20140923 では機能しません。
+
 
 ## --label
 
