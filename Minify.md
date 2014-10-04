@@ -61,7 +61,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --module              | `--release` の別名です。[deprecated] |
 | --release             | リリース用に依存関係を解決した状態でビルドし、<br />ファイル単体で動作するコードを出力します。<br />`--release` オプションを指定しない場合は、単体テスト用のビルドを行います |
 
-(*) --es5in, --es6in, --es5out, --es6out は Closure Compiler v20140923 では機能しません。
+(*) --es5in, --es6in, --es5out, --es6out は [Closure Compiler v20140923](https://github.com/google/closure-compiler/releases) ではまだ機能しません。
 
 
 ## --label
