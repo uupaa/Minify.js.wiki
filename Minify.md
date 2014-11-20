@@ -45,7 +45,7 @@ Minify.js は、node.js 上で動作する Minifier です。
 | --nocompile           | Closure Compiler によるコンパイルを行いません。<br />ファイルの結合と[プリプロセス](./Preprocess)を行い、結果をファイルに保存します |
 | --header file         | ヘッダファイルを指定します。<br />結合したファイルの先頭にファイルの内容が埋め込まれます |
 | --footer file         | フッタファイルを指定します。<br />結合したファイルの末尾にファイルの内容が埋め込まれます |
-| --keep                | 作業中に生成する中間ファイル(release/.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます |
+| --keep                | 作業中に生成する中間ファイル(release/.Minify.tmp.js)を消さずに残します。<br />コンパイルエラーの特定に利用できます。あらかじめreleaseディレクトリを用意する必要があります。 |
 | --simple              | [Closure Compiler][] の SIMPLE_OPTIMIZATIONS モードでビルドします。<br />デフォルトは ADVANCED_OPTIMIZATIONS モードでコンパイルします |
 | --es5in (*)           | ES5 で書かれたコードを読み込みコンパイルします |
 | --es6in (*)           | ES6 で書かれたコードを読み込みコンパイルします |
