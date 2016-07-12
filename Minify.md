@@ -162,6 +162,8 @@ Task.objectize = function(source) {};
 Task.run = function(taskRoute, taskMap, callback, options) {};
 ```
 
+関数/メソッドの引数は省略可能です(気になる方は付けてもよいです)。
+
 ## 参考情報
 
 こちらも参考にしてください
